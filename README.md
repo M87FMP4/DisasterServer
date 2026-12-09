@@ -5,6 +5,12 @@ Required:
 - Visual Studio
 - vcpkg
 
+# Cloning
+```bash
+git clone --recursive https://github.com/M87FMP4/DisasterServer.git
+cd DisasterServer
+```
+
 ## Compiling
 Without UI:
 
