@@ -50,6 +50,7 @@ set(SOURCES
 	"Game.c"
 	"Results.c"
 	"io/Time.c"
+	"Launcher.c"
 
 	"entities/Ring.c"
 	"entities/CreamRing.c"
