@@ -14,9 +14,19 @@
 #include <time.h>
 #include <string.h>
 #include <cJSON.h>
+#include <Launcher.h>
 
 #ifdef SYS_USE_SDL2
 #include <ui/Main.h>
+#endif
+
+#ifdef _WIN32
+#include <winsock2.h>
+#pragma comment(lib, "ws2_32.lib")
+#else
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <unistd.h>
 #endif
 
 cJSON *ip_addr_list = NULL;
@@ -295,6 +305,13 @@ bool server_worker(Server *server)
 	snprintf(thread_name, 128, "Worker Thr %d", server->id);
 	ThreadVarSet(g_threadName, thread_name);
 
+	//Disaster Launcher
+	Thread tcp_thread;
+	if (server->id == 0)
+	{
+		ThreadSpawn(tcp_thread, launcher_tcp_thread, server);
+	}
+	
 	if (!ip_addr_list)
 	{
 		ip_addr_list = cJSON_CreateObject();
