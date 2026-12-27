@@ -153,6 +153,7 @@ typedef struct
 	int8_t map;
 	bool started;
 	bool sudden_death;
+	bool islms;
 
 	double start_timeout;
 	double time;

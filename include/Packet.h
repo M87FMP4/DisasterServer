@@ -163,7 +163,12 @@ typedef enum
 	SERVER_PREIDENTITY,
 	SERVER_FELLA,
 
-	CLIENT_PLAYER_POTATER
+	CLIENT_PLAYER_POTATER,
+
+	// LMS (appended in the same order on the client)
+	SERVER_GAME_START_LMS,
+	SERVER_GAME_STATUS_MUSLMS,
+	CLIENT_GAME_SET_MUSLMS
 } PacketType;
 
 typedef struct

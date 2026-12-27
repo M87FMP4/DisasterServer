@@ -117,6 +117,7 @@ bool game_init(const ExeList* exes, int8_t map, Server* server)
 		.bring_state = BS_NONE,
 		.bring_loc = (uint8_t)rand(),
 		.sudden_death = false,
+		.islms = false,
 		.started = false,
 		.end = 0.0,
 		.entid = 0,
@@ -392,6 +393,63 @@ bool game_checkstart(Server* server)
 	return true;
 }
 
+bool game_lms(Server* server, bool achiv)
+{
+	if (!achiv)
+	{
+		Info("Last Man Standing is deactivated!");
+		return true;
+	}
+
+	Packet packet;
+	server->game.islms = achiv;
+	PacketCreate(&packet, SERVER_GAME_START_LMS);
+	PacketWrite(&packet, packet_write8, achiv);
+	server_broadcast(server, &packet, true);
+	Info("Last Man Standing is activated!");
+	return true;
+}
+
+// Starts LMS when only one survivor is left (no escapes; EXEs, dead and demonized players are not counted)
+bool game_players_check(Server* server)
+{
+	if (!server->game.started || server->game.end > 0 || server->game.islms)
+		return true;
+
+	uint8_t escaped = 0;
+	uint8_t dead = 0;
+	uint8_t demonized = 0;
+	uint8_t exes = 0;
+
+	for (size_t i = 0; i < server->peers.capacity; i++)
+	{
+		PeerData* v = (PeerData*)server->peers.ptr[i];
+		if (!v)
+			continue;
+
+		if (!v->in_game)
+			continue;
+
+		if (v->plr.flags & PLAYER_ESCAPED)
+			escaped++;
+
+		if (v->plr.flags & PLAYER_CANTREVIVE)
+			dead++;
+
+		if (v->plr.flags & PLAYER_DEMONIZED)
+			demonized++;
+
+		if (exelist_has(&server->game.exes, v->id))
+			exes++;
+	}
+
+	int total = server_ingame(server) - (exes + dead + escaped + demonized);
+	if (total == 1 && escaped == 0)
+		RAssert(game_lms(server, true));
+
+	return true;
+}
+
 bool game_demonize(Server* server, PeerData* data)
 {
 	Packet pack;
@@ -460,6 +518,7 @@ bool game_demonize(Server* server, PeerData* data)
 	}
 
 	RAssert(packet_send(data->peer, &pack, true));
+	RAssert(game_players_check(server));
 	return true;
 }
 
@@ -502,6 +561,8 @@ bool game_state_left(PeerData* v)
 		return game_end(v->server, ED_SURVWIN, v->server->game.elapsed >= TICKSPERSEC * TICKSPERSEC);
 
 	RAssert(game_state_check(v->server));
+	if (v->server->state == ST_GAME)
+		RAssert(game_players_check(v->server));
 	return true;
 }
 
@@ -517,6 +578,16 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 			RAssert(server_msg_handle(v->server, type, v, packet));
 			break;
 			
+		case CLIENT_GAME_SET_MUSLMS:
+		{
+			PacketRead(val1, packet, packet_read16, uint16_t);
+			Packet pack;
+			PacketCreate(&pack, SERVER_GAME_STATUS_MUSLMS);
+			PacketWrite(&pack, packet_write8, val1);
+			server_broadcast(v->server, &pack, true);
+			break;
+		}
+
 		case CLIENT_PLAYER_POTATER:
 		case CLIENT_SOUND_EMIT:
 		case CLIENT_SPAWN_EFFECT: 

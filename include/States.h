@@ -69,6 +69,8 @@ bool	game_bigring			(Server* server, BigRingState state);
 bool	game_state_join			(PeerData* v);
 bool	game_state_left			(PeerData* v);
 bool	game_state_handletcp	(PeerData* v, Packet* packet);
+bool	game_lms				(Server* server, bool achiv);
+bool	game_players_check		(Server* server);
 bool	game_state_tick			(Server* server);
 
 bool	results_init			(Server* server);
