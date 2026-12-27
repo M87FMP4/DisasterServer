@@ -81,7 +81,7 @@ bool game_state_check(Server* server)
 			if (v->plr.flags & PLAYER_DEAD || v->plr.flags & PLAYER_DEMONIZED)
 				dead++;
 
-			if (v->id == server->game.exe)
+			if (exelist_has(&server->game.exes, v->id))
 				exes++;
 		}
 
@@ -104,7 +104,7 @@ bool game_state_check(Server* server)
 	return true;
 }
 
-bool game_init(int exe, int8_t map, Server* server)
+bool game_init(const ExeList* exes, int8_t map, Server* server)
 {
 	Debug("Attepting to enter ST_GAME...");
 	RAssert(server_ingame(server) > 1);
@@ -113,7 +113,7 @@ bool game_init(int exe, int8_t map, Server* server)
 	server->game = (Game)
 	{
 		.map = map,
-		.exe = exe,
+		.exes = *exes,
 		.bring_state = BS_NONE,
 		.bring_loc = (uint8_t)rand(),
 		.sudden_death = false,
@@ -149,7 +149,7 @@ bool game_init(int exe, int8_t map, Server* server)
 
 		memset(&v->plr, 0, sizeof(Player));
 		
-		if (v->id == server->game.exe)
+		if (exelist_has(&server->game.exes, v->id))
 			SET_FLAG(v->plr.flags, PLAYER_KILLER);
 
 		v->plr.ready = false;
@@ -188,8 +188,8 @@ bool game_init(int exe, int8_t map, Server* server)
 
 			if (er->in_game)
 			{
-				PacketWrite(&pack, packet_write8, server->game.exe == er->id);
-				PacketWrite(&pack, packet_write8, server->game.exe == er->id ? er->exe_char : er->surv_char);
+				PacketWrite(&pack, packet_write8, exelist_has(&server->game.exes, er->id));
+				PacketWrite(&pack, packet_write8, exelist_has(&server->game.exes, er->id) ? er->exe_char : er->surv_char);
 			}
 			else
 			{
@@ -409,7 +409,7 @@ bool game_demonize(Server* server, PeerData* data)
 		if(!v->in_game)
 			continue;
 
-		if (v->id == server->game.exe)
+		if (exelist_has(&server->game.exes, v->id))
 			continue;
 		
 		if (v->plr.flags & PLAYER_DEMONIZED)
@@ -418,7 +418,7 @@ bool game_demonize(Server* server, PeerData* data)
 		players++;
 	}
 
-	if (players / 2 > demonized)
+	if (g_config.demonize != DEMONIZE_OFF && (g_config.demonize == DEMONIZE_UNLIMITED || players / 2 > demonized))
 	{
 		DEL_FLAG(data->plr.flags, PLAYER_DEAD);
 		SET_FLAG(data->plr.flags, PLAYER_DEMONIZED);
@@ -484,7 +484,7 @@ bool game_state_left(PeerData* v)
 
 	if (!v->server->game.started)
 	{
-		if (v->id == v->server->game.exe)
+		if (exelist_has(&v->server->game.exes, v->id))
 			return game_uninit(v->server, false);
 
 		return game_checkstart(v->server);
@@ -498,7 +498,7 @@ bool game_state_left(PeerData* v)
 	SET_FLAG(data->plr.flags, PLAYER_LEFT);
 	dylist_push(&v->server->game.left, data);
 
-	if (v->id == v->server->game.exe)
+	if (exelist_has(&v->server->game.exes, v->id) && !game_exes_present(v->server, v->id))
 		return game_end(v->server, ED_SURVWIN, v->server->game.elapsed >= TICKSPERSEC * TICKSPERSEC);
 
 	RAssert(game_state_check(v->server));
@@ -672,12 +672,12 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_TPROJECTILE:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id != v->server->game.exe);
+			AssertOrDisconnect(v->server, !exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, v->surv_char == CH_TAILS);
 			AssertOrDisconnect(v->server, game_find(v->server, NULL, "tproj", 10) <= 2);
 
 			int cooldown_id = v->plr.flags & PLAYER_DEMONIZED ? ETAILS_RECHARGE : TAILS_RECHARGE;
-			if(v->server->game.cooldowns[cooldown_id] > 0)
+			if(!game_cooldown_ready(v->server, cooldown_id))
 			{
 				char msg[256];
 				snprintf(msg, 256, "is_exe: %d, cool_id: %s, remaining_cooldown: %f", v->plr.flags & PLAYER_DEMONIZED, cooldown_id == TAILS_RECHARGE ? "TAILS_RECHARGE" : "ETAILS_RECHARGE", v->server->game.cooldowns[cooldown_id]);
@@ -780,9 +780,9 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_CREAM_SPAWN_RINGS:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id != v->server->game.exe);
+			AssertOrDisconnect(v->server, !exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, v->surv_char == CH_CREAM);
-			AssertOrDisconnect(v->server, v->server->game.cooldowns[CREAM_RING_SPAWN] <= 0);
+			AssertOrDisconnect(v->server, game_cooldown_ready(v->server, CREAM_RING_SPAWN));
 
 			if (v->mod_tool)
 			{
@@ -851,9 +851,9 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_ETRACKER:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id != v->server->game.exe);
+			AssertOrDisconnect(v->server, !exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, v->surv_char == CH_EGGMAN);
-			AssertOrDisconnect(v->server, v->server->game.cooldowns[EGGTRACK_RECHARGE] <= 0);
+			AssertOrDisconnect(v->server, game_cooldown_ready(v->server, EGGTRACK_RECHARGE));
 			
 			PacketRead(x, packet, packet_read16, uint16_t);
 			PacketRead(y, packet, packet_read16, uint16_t);
@@ -889,9 +889,9 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_ERECTOR_BRING_SPAWN:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id == v->server->game.exe);
+			AssertOrDisconnect(v->server, exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, v->exe_char == EX_EXETIOR);
-			AssertOrDisconnect(v->server, v->server->game.cooldowns[EXETIOR_BRING_SPAWN] <= 0);
+			AssertOrDisconnect(v->server, game_cooldown_ready(v->server, EXETIOR_BRING_SPAWN));
 
 			PacketRead(x, packet, packet_read16, uint16_t);
 			PacketRead(y, packet, packet_read16, uint16_t);
@@ -920,7 +920,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_BRING_COLLECTED:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id != v->server->game.exe);
+			AssertOrDisconnect(v->server, !exelist_has(&v->server->game.exes, v->id));
 			PacketRead(eid, packet, packet_read16, uint16_t);
 
 			if (game_despawn(v->server, NULL, eid))
@@ -935,7 +935,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_ERECTOR_BALLS:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id == v->server->game.exe);
+			AssertOrDisconnect(v->server, exelist_has(&v->server->game.exes, v->id));
 
 			PacketRead(x, packet, packet_readfloat, float);
 			PacketRead(y, packet, packet_readfloat, float);
@@ -962,7 +962,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_EXELLER_SPAWN_CLONE:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id == v->server->game.exe);
+			AssertOrDisconnect(v->server, exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, v->exe_char == EX_EXELLER);
 			AssertOrDisconnect(v->server, game_find(v->server, NULL, "exclone", 3) < 2);
 
@@ -976,7 +976,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_EXELLER_TELEPORT_CLONE:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id == v->server->game.exe);
+			AssertOrDisconnect(v->server, exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, v->exe_char == EX_EXELLER);
 			
 			PacketRead(eid, packet, packet_read16, uint16_t);
@@ -1014,7 +1014,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_PLAYER_ESCAPED:
 		{
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id != v->server->game.exe);
+			AssertOrDisconnect(v->server, !exelist_has(&v->server->game.exes, v->id));
 
 			if (v->mod_tool)
 			{
@@ -1048,7 +1048,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 				break;
 
 			AssertOrDisconnect(v->server, v->in_game);
-			AssertOrDisconnect(v->server, v->id != v->server->game.exe);
+			AssertOrDisconnect(v->server, !exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, !(v->plr.flags & PLAYER_DEMONIZED));
 
 			PacketRead(dead, packet, packet_read8, uint8_t);
@@ -1078,11 +1078,10 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 				}
 				else
 				{
-					PeerData* exe = server_find_peer(v->server, v->server->game.exe);
 					v->plr.death_timer_sec = 30;
 
 					PacketCreate(&pack, SERVER_GAME_DEATHTIMER_TICK);
-					PacketWrite(&pack, packet_write8, exe && vector2_dist(&v->plr.pos, &exe->plr.pos) <= 240);
+					PacketWrite(&pack, packet_write8, game_exe_near(v->server, v->plr.pos, 240) != NULL);
 					PacketWrite(&pack, packet_write16, v->id);
 					PacketWrite(&pack, packet_write8, v->plr.death_timer_sec);
 					server_broadcast(v->server, &pack, true);
@@ -1259,7 +1258,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 			#define PLAYER_ATTACKING 1 << 4
 			
 			int duration = 2000;
-			if(v->server->game.exe != v->id)
+			if(!exelist_has(&v->server->game.exes, v->id))
 			{
 				PacketRead(hp, packet, packet_read8, int8_t);
 				PacketRead(revival, packet, packet_read8, uint8_t);
@@ -1268,7 +1267,7 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 
 				if(!(v->plr.flags & PLAYER_DEAD) && !(v->plr.flags & PLAYER_DEMONIZED))
 				{
-					if (v->server->game.exe != v->id)
+					if (!exelist_has(&v->server->game.exes, v->id))
 					{
 						v->plr.rings = rings;
 						if (revival < 2)
@@ -1494,11 +1493,9 @@ bool game_player_tick(Server* server)
 			server->game.cooldowns[i] = 0;
 	}
 	
-	PeerData* exe = server_find_peer(server, server->game.exe);
-	if(!exe)
+	if (!game_exes_present(server, -1))
 		return true;
 
-	bool exe_camp = false;
 	int survivors = 0, demonized = 0;
 
 	for(size_t i = 0; i < server->peers.capacity; i++)
@@ -1534,15 +1531,12 @@ bool game_player_tick(Server* server)
 			}
 		}
 
-		if((data->plr.flags & PLAYER_DEAD) && !(data->plr.flags & PLAYER_CANTREVIVE) && vector2_dist(&exe->plr.pos, &data->plr.pos) < 300)
-			exe_camp = true;
-
-		if (exe->id != data->id && !(data->plr.flags & PLAYER_DEAD) && !(data->plr.flags & PLAYER_DEMONIZED))
+		if (!exelist_has(&server->game.exes, data->id) && !(data->plr.flags & PLAYER_DEAD) && !(data->plr.flags & PLAYER_DEMONIZED))
 		{
 			// calc danger time
 			if (!(data->plr.flags & PLAYER_ESCAPED))
 			{
-				bool in_danger = exe && vector2_dist(&data->plr.pos, &exe->plr.pos) < 300;
+				bool in_danger = game_exe_near(server, data->plr.pos, 300) != NULL;
 				if (in_danger)
 					data->plr.stats.danger_time += server->delta;
 				
@@ -1603,7 +1597,7 @@ bool game_player_tick(Server* server)
 			continue;
 		}
 
-		if (data->id == server->game.exe)
+		if (exelist_has(&server->game.exes, data->id))
 			continue;
 
 		if (data->plr.flags & PLAYER_DEMONIZED)
@@ -1612,8 +1606,29 @@ bool game_player_tick(Server* server)
 			survivors++;
 	}
 
-	if(server->game.map != 8 && exe_camp)
-		exe->plr.stats.camp_time += server->delta;
+	if (server->game.map != 8)
+	{
+		for (size_t i = 0; i < server->peers.capacity; i++)
+		{
+			PeerData* e = (PeerData*)server->peers.ptr[i];
+			if (!e || !e->in_game || !exelist_has(&server->game.exes, e->id))
+				continue;
+
+			// this exe is camping if a dead survivor lies close to it
+			bool camp = false;
+			for (size_t j = 0; j < server->peers.capacity && !camp; j++)
+			{
+				PeerData* d = (PeerData*)server->peers.ptr[j];
+				if (!d || !d->in_game || exelist_has(&server->game.exes, d->id))
+					continue;
+				if ((d->plr.flags & PLAYER_DEAD) && !(d->plr.flags & PLAYER_CANTREVIVE) && vector2_dist(&e->plr.pos, &d->plr.pos) < 300)
+					camp = true;
+			}
+
+			if (camp)
+				e->plr.stats.camp_time += server->delta;
+		}
+	}
 
 	// Start demonization
 	if (!server->game.sudden_death && server->game.time_sec <= TICKSPERSEC * 2)
@@ -1691,7 +1706,7 @@ bool game_player_tick(Server* server)
 				if(!check->in_game)
 					continue;
 
-				if (check->id != server->game.exe && !(check->plr.flags & PLAYER_DEMONIZED))
+				if (!exelist_has(&server->game.exes, check->id) && !(check->plr.flags & PLAYER_DEMONIZED))
 					continue;
 
 				if (vector2_dist(&data->plr.pos, &check->plr.pos) <= 240)
@@ -1797,7 +1812,9 @@ bool game_state_tick(Server* server)
 		server_broadcast(server, &packet, true);
 
 		if (server->game.time_sec <= 0)
+		{
 			RAssert(game_end(server, ED_TIMEOVER, true));
+		}
 	}
 
 	RAssert(game_player_tick(server));
@@ -1807,3 +1824,42 @@ bool game_state_tick(Server* server)
 	server->game.time -= server->delta;
 	return true;
 }
+
+/* First in-game exe within range of pos, or NULL */
+PeerData* game_exe_near(Server* server, Vector2 pos, double range)
+{
+	for (size_t i = 0; i < server->peers.capacity; i++)
+	{
+		PeerData* e = (PeerData*)server->peers.ptr[i];
+		if (!e || !e->in_game || !exelist_has(&server->game.exes, e->id))
+			continue;
+
+		if (vector2_dist(&pos, &e->plr.pos) <= range)
+			return e;
+	}
+
+	return NULL;
+}
+
+/* True if an exe other than exclude_id is still in game (-1 excludes none) */
+bool game_exes_present(Server* server, int exclude_id)
+{
+	for (size_t i = 0; i < server->peers.capacity; i++)
+	{
+		PeerData* e = (PeerData*)server->peers.ptr[i];
+		if (!e || !e->in_game || e->id == exclude_id)
+			continue;
+
+		if (exelist_has(&server->game.exes, e->id))
+			return true;
+	}
+
+	return false;
+}
+
+/* Cooldowns are not enforced when duplicate characters are allowed (chaos mode) */
+bool game_cooldown_ready(Server* server, int id)
+{
+	return g_config.allow_duplicate_characters || g_config.allow_duplicate_exes || server->game.cooldowns[id] <= 0;
+}
+

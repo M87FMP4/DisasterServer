@@ -19,6 +19,10 @@ SERVER_API Config g_config =
 {
 	.port = 8606,
 	.server_count = 1,
+	.exe_count = 1,
+	.demonize = DEMONIZE_ON,
+	.allow_duplicate_characters = false,
+	.allow_duplicate_exes = false,
 
 #ifdef SYS_ANDROID
 	.ping_limit = UINT16_MAX,
@@ -153,6 +157,22 @@ bool config_init(void)
 	g_config.ping_limit =	(int32_t)cJSON_GetNumberValue(cJSON_GetObjectItemCaseSensitive(json, "ping_limit"));
 	g_config.log_file =		cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(json, "log_file"));
 	g_config.log_debug =	cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(json, "log_debug"));
+	{
+		cJSON* exe_count = cJSON_GetObjectItemCaseSensitive(json, "exe_count");
+		g_config.exe_count = cJSON_IsNumber(exe_count) ? (int32_t)exe_count->valuedouble : 1;
+		if (g_config.exe_count < 1)
+			g_config.exe_count = 1;
+	}
+	{
+		cJSON* demon = cJSON_GetObjectItemCaseSensitive(json, "demonize");
+		g_config.demonize = DEMONIZE_ON;
+		if (cJSON_IsString(demon) && strcmp(demon->valuestring, "off") == 0)
+			g_config.demonize = DEMONIZE_OFF;
+		else if (cJSON_IsString(demon) && strcmp(demon->valuestring, "unlimited") == 0)
+			g_config.demonize = DEMONIZE_UNLIMITED;
+		g_config.allow_duplicate_characters = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(json, "allow_duplicate_characters"));
+		g_config.allow_duplicate_exes = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(json, "allow_duplicate_exes"));
+	}
 	g_config.anticheat =	cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(json, "anticheat"));
 	g_config.pride =		cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(json, "pride"));
 
@@ -184,6 +204,10 @@ SERVER_API bool config_save(void)
 	cJSON_AddItemToObject(json, "port", cJSON_CreateNumber(g_config.port));
 	cJSON_AddItemToObject(json, "server_count", cJSON_CreateNumber(g_config.server_count));
 	cJSON_AddItemToObject(json, "ping_limit", cJSON_CreateNumber(g_config.ping_limit));
+	cJSON_AddItemToObject(json, "exe_count", cJSON_CreateNumber(g_config.exe_count));
+	cJSON_AddItemToObject(json, "demonize", cJSON_CreateString(g_config.demonize == DEMONIZE_OFF ? "off" : g_config.demonize == DEMONIZE_UNLIMITED ? "unlimited" : "on"));
+	cJSON_AddItemToObject(json, "allow_duplicate_characters", cJSON_CreateBool(g_config.allow_duplicate_characters));
+	cJSON_AddItemToObject(json, "allow_duplicate_exes", cJSON_CreateBool(g_config.allow_duplicate_exes));
 	cJSON_AddItemToObject(json, "log_file", cJSON_CreateBool(g_config.log_file));
 	cJSON_AddItemToObject(json, "log_debug", cJSON_CreateBool(g_config.log_debug));
 	cJSON_AddItemToObject(json, "anticheat", cJSON_CreateBool(g_config.anticheat));

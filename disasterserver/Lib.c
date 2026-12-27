@@ -21,7 +21,7 @@ bool allocate_server(uint16_t base_port, uint16_t n)
 		.running = true,
 		.delta = 1,
 		.game = {
-			.exe = -1
+			.exes = { 0 }
 		},
 		.lobby = {
 			.vote = {
@@ -225,7 +225,7 @@ bool disaster_server_peer(Server* server, int index, PeerInfo* info)
 		else
 		{
 			info->peer = v;
-			info->is_exe = (server->game.exe == v->id);
+			info->is_exe = exelist_has(&server->game.exes, v->id);
 			info->ip_addr = v->ip;
 
 			if (v->in_game && server->state >= ST_GAME)

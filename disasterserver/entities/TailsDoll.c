@@ -78,7 +78,7 @@ bool tdoll_is_vaild_target(Server* server, TailsDoll* doll)
 		if(!data->in_game)
 			continue;
 
-		if (data->id == server->game.exe)
+		if (exelist_has(&server->game.exes, data->id))
 			continue;
 
 		if (data->plr.flags & PLAYER_DEAD)
@@ -111,7 +111,7 @@ bool tdoll_find_target(Server* server, TailsDoll* doll)
 		if(!data->in_game)
 			continue;
 
-		if (data->id == server->game.exe)
+		if (exelist_has(&server->game.exes, data->id))
 			continue;
 
 		if (data->plr.flags & PLAYER_DEAD)

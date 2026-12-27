@@ -78,7 +78,7 @@ bool results_send(Server* server, PeerData* v, PeerData* data, bool has_quit)
 		type = PLRSTATE_DEMONIZED;
 	else if (data->plr.flags & PLAYER_DEAD)
 		type = PLRSTATE_DEAD;
-	else if (server->game.exe == data->id)
+	else if (exelist_has(&server->game.exes, data->id))
 		type = PLRSTATE_EXE;
 
 	Packet pack;

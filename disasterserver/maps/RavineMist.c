@@ -186,7 +186,7 @@ bool rmz_tcpmsg(PeerData* v, Packet* packet)
 			if (v->server->game.end > 0)
 				break;
 
-			AssertOrDisconnect(v->server, v->id != v->server->game.exe);
+			AssertOrDisconnect(v->server, !exelist_has(&v->server->game.exes, v->id));
 			AssertOrDisconnect(v->server, v->in_game);
 
 			PacketRead(dead, packet, packet_read8, uint8_t);

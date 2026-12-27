@@ -630,7 +630,7 @@ bool lobby_init(Server* server)
 		}
 		else
 		{
-			if (v->id != server->game.exe)
+			if (!exelist_has(&server->game.exes, v->id))
 				v->exe_chance += 2 + rand() % 5;
 
 			Packet pack;

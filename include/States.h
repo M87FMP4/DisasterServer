@@ -56,7 +56,10 @@ bool charselect_state_handle	(PeerData* v, Packet * packet);
 bool charselect_state_tick		(Server* server);
 
 bool 	game_end				(Server* server, Ending ending, bool achiv);
-bool	game_init				(int exe, int8_t map, Server* server);
+bool	game_init				(const ExeList* exes, int8_t map, Server* server);
+PeerData* game_exe_near			(Server* server, Vector2 pos, double range);
+bool	game_cooldown_ready		(Server* server, int id);
+bool	game_exes_present		(Server* server, int exclude_id);
 bool	game_uninit				(Server* server, bool show_results);
 bool	game_spawn				(Server* server, Entity* entity, size_t size, Entity** out);
 bool	game_despawn			(Server* server, Entity** out, uint16_t id);

@@ -114,8 +114,8 @@ bool peer_identity_process(PeerData *v, const char *addr, bool is_banned, uint64
 
 			if (v->server->state == ST_GAME && peer->in_game)
 			{
-				PacketWrite(&pack, packet_write8, v->server->game.exe == peer->id);
-				PacketWrite(&pack, packet_write8, v->server->game.exe == peer->id ? peer->exe_char : peer->surv_char);
+				PacketWrite(&pack, packet_write8, exelist_has(&v->server->game.exes, peer->id));
+				PacketWrite(&pack, packet_write8, exelist_has(&v->server->game.exes, peer->id) ? peer->exe_char : peer->surv_char);
 			}
 			else
 			{

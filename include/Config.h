@@ -21,11 +21,22 @@
 	#define TIMEOUTS_FILE ANDROID_DIR "Timeouts.json"
 #endif
 
+typedef enum
+{
+	DEMONIZE_ON,
+	DEMONIZE_OFF,
+	DEMONIZE_UNLIMITED
+} DemonizeMode;
+
 typedef struct
 {
 	int32_t port;
 	int32_t	server_count;
 	int32_t ping_limit;
+	int32_t	exe_count;
+	DemonizeMode demonize;
+	bool	allow_duplicate_characters;
+	bool	allow_duplicate_exes;
 	bool	log_debug;
 	bool	log_file;
 	bool	anticheat;

@@ -82,6 +82,37 @@ typedef struct PeerData
 	struct Server *server;
 } PeerData;
 
+#define MAX_EXES 16
+
+/* Set of players that are exe this round */
+typedef struct
+{
+	uint8_t count;
+	uint16_t ids[MAX_EXES];
+} ExeList;
+
+static inline void exelist_remove(ExeList *l, int id)
+{
+	for (uint8_t i = 0; i < l->count; i++)
+	{
+		if ((int)l->ids[i] == id)
+		{
+			for (uint8_t j = i; j + 1 < l->count; j++)
+				l->ids[j] = l->ids[j + 1];
+			l->count--;
+			return;
+		}
+	}
+}
+
+static inline bool exelist_has(const ExeList *l, int id)
+{
+	for (uint8_t i = 0; i < l->count; i++)
+		if ((int)l->ids[i] == id)
+			return true;
+	return false;
+}
+
 typedef struct
 {
 	/* Lobby */
@@ -97,8 +128,9 @@ typedef struct
 
 	/* Character Select */
 	int8_t map;
-	uint16_t exe;
+	ExeList exes;
 	bool avail[CH_SALLY + 1];
+	bool exe_avail[4];
 } Lobby;
 
 typedef enum
@@ -117,7 +149,7 @@ typedef enum
 
 typedef struct
 {
-	int exe;
+	ExeList exes;
 	int8_t map;
 	bool started;
 	bool sudden_death;
