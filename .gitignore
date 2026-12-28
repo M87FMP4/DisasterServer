@@ -2,6 +2,6 @@
 .vscode/
 .direnv/
 enet/
-build/
+build*/
 build_android/
 /.cache/clangd/index
