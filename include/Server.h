@@ -154,6 +154,7 @@ typedef struct
 	bool started;
 	bool sudden_death;
 	bool islms;
+	bool lms_timer_set;
 
 	double start_timeout;
 	double time;

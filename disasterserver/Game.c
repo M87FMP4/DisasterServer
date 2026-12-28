@@ -118,6 +118,7 @@ bool game_init(const ExeList* exes, int8_t map, Server* server)
 		.bring_loc = (uint8_t)rand(),
 		.sudden_death = false,
 		.islms = false,
+		.lms_timer_set = false,
 		.started = false,
 		.end = 0.0,
 		.entid = 0,
@@ -396,6 +397,21 @@ bool game_checkstart(Server* server)
 	return true;
 }
 
+/* Round clock (seconds) set when LMS starts; index is the survivor's character, 1..6 */
+static uint16_t lms_time_for_index(uint16_t index)
+{
+	switch (index)
+	{
+		case 1: return 208; /* Tails */
+		case 2: return 250; /* Knuckles */
+		case 3: return 196; /* Eggman */
+		case 4: return 223; /* Amy */
+		case 5: return 201; /* Cream */
+		case 6: return 205; /* Sally */
+		default: return 179;
+	}
+}
+
 bool game_lms(Server* server, bool achiv)
 {
 	if (!achiv)
@@ -584,6 +600,19 @@ bool game_state_handletcp(PeerData* v, Packet* packet)
 		case CLIENT_GAME_SET_MUSLMS:
 		{
 			PacketRead(val1, packet, packet_read16, uint16_t);
+
+			// Once per round: the round clock switches to the LMS time of the survivor's character
+			if (v->server->game.islms && !v->server->game.lms_timer_set)
+			{
+				v->server->game.lms_timer_set = true;
+				v->server->game.time_sec = lms_time_for_index(val1);
+
+				Packet sync;
+				PacketCreate(&sync, SERVER_GAME_TIME_SYNC);
+				PacketWrite(&sync, packet_write16, (uint16_t)(v->server->game.time_sec * TICKSPERSEC));
+				server_broadcast(v->server, &sync, true);
+			}
+
 			Packet pack;
 			PacketCreate(&pack, SERVER_GAME_STATUS_MUSLMS);
 			PacketWrite(&pack, packet_write8, val1);
