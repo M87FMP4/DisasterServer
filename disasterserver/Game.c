@@ -388,6 +388,9 @@ bool game_checkstart(Server* server)
 		Info(LOG_YLW "Game started! " LOG_RST "(Time %ds)", server->game.time_sec);
 
 		server->game.started = true;
+
+		// Round may start with a single survivor (e.g. 1 EXE + 1 survivor)
+		RAssert(game_players_check(server));
 	}
 
 	return true;
