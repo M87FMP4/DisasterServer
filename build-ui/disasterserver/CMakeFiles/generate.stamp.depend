@@ -1,0 +1,42 @@
+# CMake generation dependency list for this directory.
+C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeFindDependencyMacro.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/CheckCSourceCompiles.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/CheckIncludeFile.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/CheckIncludeFileCXX.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/CheckLibraryExists.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/CheckTypeSize.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FeatureSummary.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindJPEG.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindPNG.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindPackageHandleStandardArgs.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindPackageMessage.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindTIFF.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindThreads.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/FindZLIB.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/Internal/CheckCommon.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/SelectLibraryConfigurations.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/TestBigEndian.cmake
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/disasterserver/CMakeLists.txt
+C:/vcpkg/installed/x64-windows/share/SDL2_image/SDL2_image-shared-targets-debug.cmake
+C:/vcpkg/installed/x64-windows/share/SDL2_image/SDL2_image-shared-targets-release.cmake
+C:/vcpkg/installed/x64-windows/share/SDL2_image/SDL2_image-shared-targets.cmake
+C:/vcpkg/installed/x64-windows/share/SDL2_image/SDL2_imageConfig.cmake
+C:/vcpkg/installed/x64-windows/share/SDL2_image/SDL2_imageConfigVersion.cmake
+C:/vcpkg/installed/x64-windows/share/WebP/WebPConfig.cmake
+C:/vcpkg/installed/x64-windows/share/WebP/WebPConfigVersion.cmake
+C:/vcpkg/installed/x64-windows/share/WebP/WebPTargets-debug.cmake
+C:/vcpkg/installed/x64-windows/share/WebP/WebPTargets-release.cmake
+C:/vcpkg/installed/x64-windows/share/WebP/WebPTargets.cmake
+C:/vcpkg/installed/x64-windows/share/jpeg/vcpkg-cmake-wrapper.cmake
+C:/vcpkg/installed/x64-windows/share/png/vcpkg-cmake-wrapper.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2Config.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2ConfigVersion.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2Targets-debug.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2Targets-release.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2Targets.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2mainTargets-debug.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2mainTargets-release.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/SDL2mainTargets.cmake
+C:/vcpkg/installed/x64-windows/share/sdl2/sdlfind.cmake
+C:/vcpkg/installed/x64-windows/share/tiff/vcpkg-cmake-wrapper.cmake
+C:/vcpkg/installed/x64-windows/share/zlib/vcpkg-cmake-wrapper.cmake

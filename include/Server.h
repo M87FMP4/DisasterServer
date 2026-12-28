@@ -16,7 +16,7 @@
 #include <stdint.h>
 
 #define TICKSPERSEC 60
-#define BUILD_VERSION 1101
+#define BUILD_VERSION 100
 #define PLAYER_LIMIT 7
 
 #define STR_HELPER(x) #x

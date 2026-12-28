@@ -1,0 +1,8 @@
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/CMakeFiles/INSTALL.dir
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/CMakeFiles/ALL_BUILD.dir
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/CMakeFiles/ZERO_CHECK.dir
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/enet/CMakeFiles/enet.dir
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/enet/CMakeFiles/INSTALL.dir
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/enet/CMakeFiles/ALL_BUILD.dir
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/disasterserver/CMakeFiles/DisasterServer.dir
+C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/disasterserver/CMakeFiles/INSTALL.dir

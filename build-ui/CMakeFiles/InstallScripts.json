@@ -1,0 +1,9 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/cmake_install.cmake",
+		"C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/enet/cmake_install.cmake",
+		"C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/disasterserver/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

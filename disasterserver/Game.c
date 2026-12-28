@@ -400,7 +400,7 @@ bool game_lms(Server* server, bool achiv)
 {
 	if (!achiv)
 	{
-		Info("Last Man Standing is deactivated!");
+//		Info("Last Man Standing is deactivated!");
 		return true;
 	}
 
@@ -409,7 +409,7 @@ bool game_lms(Server* server, bool achiv)
 	PacketCreate(&packet, SERVER_GAME_START_LMS);
 	PacketWrite(&packet, packet_write8, achiv);
 	server_broadcast(server, &packet, true);
-	Info("Last Man Standing is activated!");
+	Info("Last Man Standing.");
 	return true;
 }
 

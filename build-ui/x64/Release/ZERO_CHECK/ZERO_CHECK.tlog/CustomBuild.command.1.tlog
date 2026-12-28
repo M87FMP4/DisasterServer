@@ -1,0 +1,10 @@
+^C:\USERS\FAKER\DOCUMENTS\DEVTD2DR\DISASTERSERVER\BUILD-UI\CMAKEFILES\C4BE8474FA5045A7DF106CF8BF542220\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/Faker/Documents/DevTD2DR/DisasterServer -BC:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/Faker/Documents/DevTD2DR/DisasterServer/build-ui/DisasterServer.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
